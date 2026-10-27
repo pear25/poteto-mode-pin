@@ -1,0 +1,10 @@
+{
+  "name": "poteto-mode-pin",
+  "version": "0.2.0",
+  "description": "A pinnable, per-session on/off switch for pstack's poteto mode, with a band above the prompt and a /poteto command",
+  "author": { "name": "Pierson Lim", "url": "https://github.com/pear25" },
+  "homepage": "https://github.com/pear25/poteto-mode-pin",
+  "repository": "https://github.com/pear25/poteto-mode-pin",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

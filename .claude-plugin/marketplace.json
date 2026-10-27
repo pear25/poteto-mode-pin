@@ -1,0 +1,6 @@
+{
+  "name": "poteto-mode-pin",
+  "description": "poteto-mode-pin: a pinnable per-session switch for pstack's poteto mode",
+  "owner": { "name": "Pierson Lim", "url": "https://github.com/pear25" },
+  "plugins": [{ "name": "poteto-mode-pin", "source": "./" }]
+}
