@@ -44,6 +44,12 @@ async function findSkill($: EngineInterface) {
 async function refreshSkill($: EngineInterface) {
   const path = await findSkill($)
   await update($, skillPath, () => path)
+  return path
+}
+
+// /clear starts a session with empty state and no session.start, so an unset path is looked up, not taken as missing.
+async function currentSkill($: EngineInterface) {
+  return (await read($, skillPath)) ?? (await refreshSkill($))
 }
 
 async function setMode($: EngineInterface, on: boolean) {
@@ -77,7 +83,7 @@ export const register: Register = on => {
   })
 
   on('prompt.submit', async ($, e, next) => {
-    const path = await read($, skillPath)
+    const path = await currentSkill($)
     if (!path || !(await read($, isOn))) return next(e)
     const reminder = `Poteto mode is on for this session. If ${path} is not already in context, Read it in full before acting, then follow it.`
     return next({ ...e, context: [...(e.context ?? []), reminder] })
@@ -91,7 +97,7 @@ export const register: Register = on => {
     const current = await read($, isOn)
     const target = arg === 'status' ? current : arg ? arg === 'on' : !current
     if (target !== current) await setMode($, target)
-    const missing = (await read($, skillPath)) ? '' : ' pstack is not installed, so there is no poteto-mode skill to load.'
+    const missing = (await currentSkill($)) ? '' : ' pstack is not installed, so there is no poteto-mode skill to load.'
     return { text: `Poteto mode is ${target ? 'on' : 'off'} for this session.${missing}` }
   })
 
@@ -99,7 +105,8 @@ export const register: Register = on => {
     if (e.props.hasSurvey) return next(e)
     const { Box, Button, Text } = $.ui.resolve(e)
 
-    if (!(await read($, skillPath))) {
+    // A render hook can't write state, so it looks pstack up without storing it.
+    if (!((await read($, skillPath)) ?? (await findSkill($)))) {
       return (
         <Box>
           <Text dimColor>Poteto mode needs pstack, which isn't installed</Text>

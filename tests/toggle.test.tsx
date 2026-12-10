@@ -97,6 +97,18 @@ test('pstack installed mid-session is picked up after the turn', async ($, on) =
   expect(await reminder($)).toContain(skillAt('cursor-plugins', '0.15.32'))
 })
 
+// /clear raises session.end and no session.start after it, so the new session's state starts empty.
+for (const surface of ['terminal', 'desktop'] as const) {
+  test(`${surface}: after a /clear, the band and the first prompt still find pstack`, async ($, on) => {
+    engine(on, { 'cursor-plugins': ['0.15.32'] })
+
+    const ui = await $.ui.mount({ ...BAND, surface })
+    expect(await ui.find({ type: 'Text', text: /Poteto mode on/ })).toBeDefined()
+    expect(await reminder($)).toContain(skillAt('cursor-plugins', '0.15.32'))
+    await ui.unmount()
+  })
+}
+
 test('/poteto takes off, on, status and toggles with no argument', async ($, on) => {
   const { files } = engine(on, { 'cursor-plugins': ['0.15.32'] })
   await $.session.start({ cwd: '/anywhere', surface: 'terminal', isInteractive: true })
